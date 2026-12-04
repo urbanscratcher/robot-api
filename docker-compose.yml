@@ -29,7 +29,7 @@ services:
       # 로봇 주행 켜짐/꺼짐을 저장하는 파일 (다시 배포해도 유지되도록 볼륨에 둔다)
       ROBOT_STATE_FILE: /app/data/robot-state.json
     volumes:
-      - /mnt/data/cam:/app/data
+      - ${CAM_DATA_DIR:-/home/joun/docker-data/cam}:/app/data
     restart: unless-stopped
 
 
@@ -46,7 +46,7 @@ services:
       ALLOWED_ORIGINS: ${AI_ALLOWED_ORIGINS:-https://n.joun.cc}
       ADMIN_ORIGINS: ${AI_ADMIN_ORIGINS:-https://n.joun.cc}
     volumes:
-      - /mnt/data/cam/ai-worker:/app/data
+      - ${CAM_DATA_DIR:-/home/joun/docker-data/cam}/ai-worker:/app/data
     restart: unless-stopped
     depends_on:
       whisper:
@@ -59,7 +59,7 @@ services:
         find /models/ggml-base.bin -size +100M 2>/dev/null | grep -q . || /app/models/download-ggml-model.sh base /models;
         exec whisper-server --host 0.0.0.0 --port 8080 --language ko --model /models/ggml-base.bin
     volumes:
-      - /mnt/data/cam/whisper/models:/models
+      - ${CAM_DATA_DIR:-/home/joun/docker-data/cam}/whisper/models:/models
     expose:
       - "8080"
     healthcheck:

@@ -12,7 +12,14 @@ async function visibleArticle(id: string) {
   if (!validId.test(id)) fail('기사를 찾을 수 없습니다.', 404);
   let item: Publication;
   try { item = JSON.parse(await readFile(join(root, `${id}.json`), 'utf8')); }
-  catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null; throw e; }
+  catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    // A single unreadable record must not take down the public newspaper.
+    // EIO and malformed JSON can occur when the backing volume has an
+    // isolated damaged file.
+    if (code === 'ENOENT' || code === 'EIO' || e instanceof SyntaxError) return null;
+    throw e;
+  }
   // New articles are published to the exhibition newspaper independently of
   // Instagram. Keep legacy Instagram-published records visible as well.
   return item.newsPublishedAt || item.status === 'published' || item.status === 'unknown' ? item : null;

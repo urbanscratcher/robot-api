@@ -14,3 +14,19 @@ apps/backend/data/
 !.env.example
 **/data/
 *.tsbuildinfo
+
+# Persistent runtime volumes and recovered application data
+docker-data/
+mnt-data/
+**/publications/
+**/publication-images/
+**/transcripts/
+**/whisper/models/
+
+# Runtime databases and their journal files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
